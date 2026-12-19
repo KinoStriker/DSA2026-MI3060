@@ -1,7 +1,7 @@
 from shared.CTDL.graph import Graph
 from shared.CTDL.hashtable import HashTable
 from shared.algorithms.dijkstra import INF, dijkstra, build_path
-from shared.algorithms.tsp_nearest_neighbor import nearest_neighbor_route
+from shared.algorithms.tsp_nearest_neighbor import held_karp_route
 from delivery.route import Leg, Route
 
 
@@ -68,12 +68,12 @@ class RoutePlanner:
         1. Chia quận: trùng start thì giao ngay, trùng hub thì giao lúc về, còn lại là điểm phải tới
         2. Dijkstra từ từng điểm: ra đường ngắn nhất tới mọi quận, chính là c_ij của TSP.
            Quận không tới được, hoặc tới rồi không về được hub, bị bỏ ra (ghi vào unreachable)
-        3. TSP láng giềng gần nhất trên ma trận c_ij: ra thứ tự ghé
+        3. TSP bằng Held-Karp (quy hoạch động) trên ma trận c_ij: ra thứ tự ghé ngắn nhất
         4. Mở từng chặng thành đường đi chi tiết qua các quận ở giữa (build_path)
         Đổi hướng: top chặn đường hỏng rồi gọi lại hàm này với start = quận đang đứng
         và stops = các quận chưa giao.
         Trả về Route. Quận lạ, hoặc từ start không về được hub, thì báo ValueError.
-        O(m (V + E) log E + m^2), m là số điểm
+        O(m (V + E) log E + m^2 * 2^m), m là số điểm
         """
         #Edge case: mặc định xuất phát từ hub
         if start is None:
@@ -139,9 +139,9 @@ class RoutePlanner:
         #3. TSP trên ma trận đường ngắn nhất
         cost = self._cost_matrix(point, dist, m)
         end = 0 if s == h else m - 1
-        visit, count, total = nearest_neighbor_route(cost, m, 0, end)
+        visit, count, total = held_karp_route(cost, m, 0, end)
         if visit is None:
-            raise ValueError("Không xếp được thứ tự ghé: đường một chiều hoặc đường bị chặn làm kẹt")
+            raise ValueError("Không có thứ tự nào ghé hết các quận rồi về hub: đường một chiều hoặc bị chặn")
 
         #4. Mở từng chặng, gói thành Route
         size = (count - 2) + (1 if at_start else 0) + (1 if at_hub else 0)
