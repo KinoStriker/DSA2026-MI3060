@@ -2,7 +2,7 @@ from shared.CTDL.hashtable import HashTable
 from shared.CTDL.heap import MinHeap
 from shared.algorithms.knapsack_dp import knapsack_01
 from order.order import (Trip, PENDING, ASSIGNED, DELIVERED, FAILED, MIN_PRIORITY, MAX_PRIORITY,
-                         TIME_FORMAT, is_valid_time, status_name)
+                         status_name)
 
 # Knapsack cần khối lượng là số nguyên, nên tính theo lạng (1 lạng = 0.1 kg)
 UNITS_PER_KG = 10
@@ -321,11 +321,6 @@ class OrderBook:
         if not isinstance(level, int) or level < MIN_PRIORITY or level > MAX_PRIORITY:
             raise ValueError(f"Mức ưu tiên phải từ {MIN_PRIORITY} tới {MAX_PRIORITY}")
 
-        #Thời điểm tạo đúng định dạng, vì heap so sánh chuỗi này
-        if not is_valid_time(order.created_at):
-            raise ValueError(f"Thời điểm tạo phải có dạng {TIME_FORMAT} (d là một chữ số), "
-                             f"ví dụ 2026-10-03 08:05:00")
-
     def _get_assigned(self, order_id):
         """
         Lấy đơn đang trên xe; không có đơn hoặc đơn không ở trên xe thì báo ValueError
@@ -363,23 +358,23 @@ if __name__ == "__main__":
     book = OrderBook(districts, 12, capacity, 1)
 
     test = [
-        Order("HN_ORD_101", "Nguyễn Văn An", "CG", "12 Trần Thái Tông", "Tài liệu", 0.5, 20000, 1, "2026-12-17 07:45:00"),
-        Order("HN_ORD_102", "Trần Thị Bình", "HK", "5 Hàng Bài", "Điện tử", 3.2, 45000, 3, "2026-12-17 08:05:00"),
-        Order("HN_ORD_103", "Lê Văn Cường", "DD", "88 Xã Đàn", "Quần áo", 2.0, 30000, 2, "2026-12-17 08:10:00"),
-        Order("HN_ORD_104", "Phạm Thu Dung", "HD", "21 Quang Trung", "Thực phẩm", 8.5, 55000, 1, "2026-12-17 08:20:00"),
-        Order("HN_ORD_105", "Hoàng Minh Đức", "TX", "3 Nguyễn Trãi", "Gia dụng", 12, 70000, 2, "2026-12-17 08:30:00"),
-        Order("HN_ORD_106", "Vũ Thị Hà", "BD", "15 Kim Mã", "Sách", 4.0, 35000, 3, "2026-12-17 08:35:00"),
-        Order("HN_ORD_107", "Đặng Quốc Huy", "LB", "9 Nguyễn Văn Cừ", "Điện tử", 6.5, 60000, 1, "2026-12-17 08:50:00"),
-        Order("HN_ORD_108", "Bùi Lan Hương", "CG", "40 Xuân Thủy", "Mỹ phẩm", 1.0, 25000, 2, "2026-12-17 09:00:00"),
-        Order("HN_ORD_109", "Đỗ Thanh Tùng", "HBT", "7 Bạch Mai", "Gia dụng", 9.0, 60000, 2, "2026-12-17 08:15:00"),
+        Order("HN_ORD_101", "Nguyễn Văn An", "CG", "12 Trần Thái Tông", "Tài liệu", 0.5, 20000, 1),
+        Order("HN_ORD_102", "Trần Thị Bình", "HK", "5 Hàng Bài", "Điện tử", 3.2, 45000, 3),
+        Order("HN_ORD_103", "Lê Văn Cường", "DD", "88 Xã Đàn", "Quần áo", 2.0, 30000, 2),
+        Order("HN_ORD_104", "Phạm Thu Dung", "HD", "21 Quang Trung", "Thực phẩm", 8.5, 55000, 1),
+        Order("HN_ORD_105", "Hoàng Minh Đức", "TX", "3 Nguyễn Trãi", "Gia dụng", 12, 70000, 2),
+        Order("HN_ORD_106", "Vũ Thị Hà", "BD", "15 Kim Mã", "Sách", 4.0, 35000, 3),
+        Order("HN_ORD_107", "Đặng Quốc Huy", "LB", "9 Nguyễn Văn Cừ", "Điện tử", 6.5, 60000, 1),
+        Order("HN_ORD_108", "Bùi Lan Hương", "CG", "40 Xuân Thủy", "Mỹ phẩm", 1.0, 25000, 2),
+        Order("HN_ORD_109", "Đỗ Thanh Tùng", "HBT", "7 Bạch Mai", "Gia dụng", 9.0, 60000, 2),
     ]
     for i in range(9):
         book.receive(test[i])
 
     #Thử 2 đơn sai để thấy phần kiểm tra khi nhận đơn
     bad = [
-        Order("HN_ORD_101", "Ngô Văn Long", "HK", "1 Tràng Tiền", "Sách", 1.0, 20000, 1, "2026-12-17 09:05:00"),
-        Order("HN_ORD_110", "Ngô Văn Long", "CG", "1 Cầu Giấy", "Tủ lạnh", 60, 150000, 1, "2026-12-17 09:10:00"),
+        Order("HN_ORD_101", "Ngô Văn Long", "HK", "1 Tràng Tiền", "Sách", 1.0, 20000, 1),
+        Order("HN_ORD_110", "Ngô Văn Long", "CG", "1 Cầu Giấy", "Tủ lạnh", 60, 150000, 1),
     ]
     for i in range(2):
         try:
@@ -417,11 +412,10 @@ if __name__ == "__main__":
             except ValueError:
                 print("Khối lượng, phí ship và mức ưu tiên phải là số!")
                 continue
-            created = input("Tạo lúc (YYYY-MM-DD HH:MM:SS): ").strip()
 
             try:
                 book.receive(Order(order_id, name, district, address, package,
-                                   weight, fee, priority, created))
+                                   weight, fee, priority))
                 print(f"Đã nhận đơn {order_id}")
             except ValueError as e:
                 print(f"Không nhận được đơn: {e}")
