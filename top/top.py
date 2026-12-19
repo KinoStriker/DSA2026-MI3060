@@ -395,7 +395,7 @@ class Top:
     def _load_orders(self, data_dir):
         """
         Đọc đơn từ JSON, nạp từng đơn vào order; đơn sai dữ liệu thì báo lý do và bỏ qua.
-        Người gửi luôn là hub nên các trường sender_ trong file không dùng.
+        Người gửi luôn là hub nên các trường sender_ trong file không dùng; created_at cũng không dùng.
         """
         items, n = read_items(data_dir, ORDERS_FILE, "orders")
 
@@ -410,8 +410,7 @@ class Top:
                               item.get("package_type", ""),
                               item["weight_kg"],
                               item["shipping_fee_vnd"],
-                              item.get("priority_level", 1),
-                              item.get("created_at", ""))
+                              item.get("priority_level", 1))
                 self._book.receive(order)
             except KeyError as e:
                 reason = f"thiếu trường {e}"
