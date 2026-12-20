@@ -136,7 +136,7 @@ def priority_name(level):
     Tên của mức ưu tiên; mức không hợp lệ thì trả về "?"
     """
     #Edge case
-    if not isinstance(level, int) or level < MIN_PRIORITY or level > MAX_PRIORITY:
+    if isinstance(level, bool) or not isinstance(level, int) or level < MIN_PRIORITY or level > MAX_PRIORITY:
         return "?"
     return PRIORITY_NAMES[level]
 

@@ -18,10 +18,11 @@ def knapsack_01(weights, values, n, capacity):
     O(n x capacity) thời gian và bộ nhớ.
     """
     #Edge case
-    if n < 0 or not isinstance(capacity, int) or capacity < 0:
+    if (isinstance(n, bool) or not isinstance(n, int) or n < 0
+            or isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 0):
         raise ValueError("Số món phải không âm, sức chứa phải là số nguyên không âm")
     for i in range(n):
-        if not isinstance(weights[i], int) or weights[i] < 0:
+        if isinstance(weights[i], bool) or not isinstance(weights[i], int) or weights[i] < 0:
             raise ValueError(f"Khối lượng món {i} phải là số nguyên không âm")
 
     #Khởi tạo ma trận (n + 1) x (capacity + 1), toàn số 0

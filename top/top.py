@@ -403,9 +403,15 @@ class Top:
             item = items[i]
             reason = None
             try:
-                order = Order(str(item["order_id"]).strip(),
+                raw_id = item["order_id"]
+                raw_district = item["receiver_district"]
+                if not isinstance(raw_id, str):
+                    raise ValueError("Mã đơn phải là chuỗi khác rỗng")
+                if not isinstance(raw_district, str):
+                    raise ValueError("Mã quận nhận phải là chuỗi khác rỗng")
+                order = Order(raw_id.strip(),
                               item.get("receiver_name", ""),
-                              str(item["receiver_district"]).strip().upper(),
+                              raw_district.strip().upper(),
                               item.get("receiver_address", ""),
                               item.get("package_type", ""),
                               item["weight_kg"],

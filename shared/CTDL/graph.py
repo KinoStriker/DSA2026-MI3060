@@ -1,3 +1,6 @@
+import math
+
+
 class Edge:
     def __init__(self, u, v, weight):
         self.u = u                  # đỉnh đầu (lúc tạo)
@@ -30,6 +33,8 @@ class Graph:
     """
 
     def __init__(self, vertex_count):
+        if isinstance(vertex_count, bool) or not isinstance(vertex_count, int) or vertex_count < 0:
+            raise ValueError("Số đỉnh phải là số nguyên không âm")
         self._n = vertex_count
         self._heads = [None] * vertex_count          # mảng tĩnh các đầu danh sách kề
         self._out_degree = [0] * vertex_count        # số cung đi ra từ mỗi đỉnh
@@ -47,6 +52,9 @@ class Graph:
         """
         self._check_vertex(u)
         self._check_vertex(v)
+
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(weight):
+            raise ValueError("Trọng số cạnh phải là số hữu hạn")
 
         #Edge case
         if u == v:
