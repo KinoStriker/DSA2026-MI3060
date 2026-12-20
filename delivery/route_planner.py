@@ -1,3 +1,5 @@
+import math
+
 from shared.CTDL.graph import Graph
 from shared.CTDL.hashtable import HashTable
 from shared.algorithms.dijkstra import INF, dijkstra, build_path
@@ -50,7 +52,8 @@ class RoutePlanner:
         self._road_count = road_count
         for i in range(road_count):
             a, b, km, two_way = roads[i]
-            if not isinstance(km, (int, float)) or not (km > 0):
+            if (isinstance(km, bool) or not isinstance(km, (int, float))
+                    or not math.isfinite(km) or not (km > 0)):
                 raise ValueError(f"Đường {a} - {b}: độ dài phải là số lớn hơn 0")
             u = self._index(a)
             v = self._index(b)

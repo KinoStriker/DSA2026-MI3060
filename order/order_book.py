@@ -1,3 +1,5 @@
+import math
+
 from shared.CTDL.hashtable import HashTable
 from shared.CTDL.heap import MinHeap
 from shared.algorithms.knapsack_dp import knapsack_01
@@ -42,10 +44,13 @@ class OrderBook:
 
     def __init__(self, district_codes, district_count, capacity_kg, max_retries):
         #Edge case
-        if district_count <= 0:
+        if isinstance(district_count, bool) or not isinstance(district_count, int) or district_count <= 0:
             raise ValueError("Cần ít nhất một quận")
-        if max_retries < 0:
+        if isinstance(max_retries, bool) or not isinstance(max_retries, int) or max_retries < 0:
             raise ValueError("Số lần giao lại không được âm")
+        if (isinstance(capacity_kg, bool) or not isinstance(capacity_kg, (int, float))
+                or not math.isfinite(capacity_kg)):
+            raise ValueError("Sức chở phải là số hữu hạn lớn hơn 0")
 
         self._capacity_kg = capacity_kg
         self._capacity_units = int(capacity_kg * UNITS_PER_KG + 1e-9)    # làm tròn XUỐNG
@@ -306,19 +311,20 @@ class OrderBook:
 
         #Khối lượng: lớn hơn 0 và một mình đơn phải lên được xe, nếu không sẽ chờ mãi
         weight = order.weight_kg
-        if not isinstance(weight, (int, float)) or not (weight > 0):
+        if (isinstance(weight, bool) or not isinstance(weight, (int, float))
+                or not math.isfinite(weight) or not (weight > 0)):
             raise ValueError("Khối lượng phải là số lớn hơn 0")
         if weight > self._capacity_kg or weight_units(weight) > self._capacity_units:
             raise ValueError(f"Đơn nặng {weight} kg, vượt sức chở {self._capacity_kg} kg của xe")
 
         #Phí ship: số nguyên lớn hơn 0, phí bằng 0 thì knapsack không bao giờ chọn đơn
         fee = order.shipping_fee_vnd
-        if not isinstance(fee, int) or fee <= 0:
+        if isinstance(fee, bool) or not isinstance(fee, int) or fee <= 0:
             raise ValueError("Phí ship phải là số nguyên lớn hơn 0")
 
         #Mức ưu tiên từ 1 tới 3
         level = order.priority_level
-        if not isinstance(level, int) or level < MIN_PRIORITY or level > MAX_PRIORITY:
+        if isinstance(level, bool) or not isinstance(level, int) or level < MIN_PRIORITY or level > MAX_PRIORITY:
             raise ValueError(f"Mức ưu tiên phải từ {MIN_PRIORITY} tới {MAX_PRIORITY}")
 
     def _get_assigned(self, order_id):
