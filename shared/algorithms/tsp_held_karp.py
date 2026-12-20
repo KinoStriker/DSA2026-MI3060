@@ -3,7 +3,7 @@ INF = float("inf")
 
 # ------------------- TSP: láng giềng gần nhất (tham lam, gần đúng) -------------------
 
-def nearest_neighbor_route(cost, m, start, end):
+def nearest_neighbor_route(cost, m, start, end):         # KHÔNG DÙNG
     """
     Xếp thứ tự ghé m điểm bằng thuật toán láng giềng gần nhất (tham lam).
 
