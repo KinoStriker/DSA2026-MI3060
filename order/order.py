@@ -45,30 +45,6 @@ class Order:
             return self.priority_level > other.priority_level
         return self.order_id < other.order_id
 
-    # ------------------- Hiển thị -------------------
-
-    def detail_string(self):
-        """
-        Toàn bộ thông tin của đơn, mỗi trường một dòng
-        """
-        return (f"Mã đơn      : {self.order_id}\n"
-                f"Người nhận  : {self.receiver_name}\n"
-                f"Quận nhận   : {self.receiver_district}\n"
-                f"Địa chỉ     : {self.receiver_address}\n"
-                f"Loại hàng   : {self.package_type}\n"
-                f"Khối lượng  : {self.weight_kg:g} kg\n"
-                f"Phí ship    : {self.shipping_fee_vnd:,}đ\n"
-                f"Ưu tiên     : {self.priority_level} - {priority_name(self.priority_level)}\n"
-                f"Trạng thái  : {status_name(self.status)}\n"
-                f"Đã giao lại : {self.retry_count} lần")
-
-    def __str__(self):
-        """
-        Một dòng ngắn, ví dụ "HN_ORD_102 (HK, 3.2 kg, Hỏa tốc, Chờ giao)"
-        """
-        return (f"{self.order_id} ({self.receiver_district}, {self.weight_kg:g} kg, "
-                f"{priority_name(self.priority_level)}, {status_name(self.status)})")
-
 
 class Trip:
     """
@@ -92,7 +68,7 @@ class Trip:
 
     # ------------------- delivery -------------------
 
-    def orders_in(self, district):
+    def orders_in(self, district):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Các đơn của chuyến phải giao ở quận district, theo thứ tự ưu tiên. O(số đơn)
         Dùng khi xe tới một quận trên lộ trình.
@@ -114,7 +90,7 @@ class Trip:
 
     # ------------------- Hiển thị -------------------
 
-    def __str__(self):
+    def __str__(self):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Ví dụ:
         Chuyến: 6 đơn, 22.7 kg, 225,000đ
@@ -131,17 +107,17 @@ class Trip:
 
 # ------------------- Hàm hỗ trợ -------------------
 
-def priority_name(level):
+def priority_name(level):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
     """
     Tên của mức ưu tiên; mức không hợp lệ thì trả về "?"
     """
     #Edge case
-    if isinstance(level, bool) or not isinstance(level, int) or level < MIN_PRIORITY or level > MAX_PRIORITY:
+    if not isinstance(level, int) or level < MIN_PRIORITY or level > MAX_PRIORITY:
         return "?"
     return PRIORITY_NAMES[level]
 
 
-def status_name(status):
+def status_name(status):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
     """
     Tên tiếng Việt của trạng thái
     """
@@ -157,7 +133,7 @@ def status_name(status):
 
 
 
-def table_string(orders, n):
+def table_string(orders, n):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
     """
     Bảng n đơn đầu của mảng orders, mỗi đơn một dòng, có số thứ tự. Dùng cho màn hình tra cứu.
     """
@@ -174,18 +150,3 @@ def table_string(orders, n):
                  f"{priority_name(order.priority_level):<12}"
                  f"{status_name(order.status)}\n")
     return text
-
-
-# ============================== TEST ==============================
-
-if __name__ == "__main__":
-    a = Order("HN_ORD_101", "Nguyễn Văn An", "CG", "12 Trần Thái Tông", "Tài liệu", 0.5, 20000, 1)
-    b = Order("HN_ORD_102", "Trần Thị Bình", "HK", "5 Hàng Bài", "Điện tử", 3.2, 45000, 3)
-    c = Order("HN_ORD_106", "Vũ Thị Hà", "BD", "15 Kim Mã", "Sách", 4.0, 35000, 3)
-    test = [a, b, c]
-    print(table_string(test, 3))
-
-    #Quy tắc ưu tiên
-    print(f"{b.order_id} < {c.order_id}: {b < c}   (cùng Hỏa tốc, mã 102 nhỏ hơn)")
-    print(f"{c.order_id} < {a.order_id}: {c < a}   (Hỏa tốc đi trước Tiêu chuẩn)")
-    print(f"{a.order_id} < {b.order_id}: {a < b}")

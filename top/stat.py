@@ -3,7 +3,7 @@ from order.order import priority_name
 
 # ------------------- Hàm tính -------------------
 
-def ratio(part, whole):
+def ratio(part, whole):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
     """
     part / whole; whole bằng 0 thì trả về 0 để không chia cho 0
     """
@@ -89,7 +89,7 @@ class DayStat:
 
     # ------------------- Hết chuyến -------------------
 
-    def trip_summary(self):
+    def trip_summary(self):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Ví dụ "Chuyến 1 xong: giao 6/7 đơn, hỏng 1, chạy 27.3 km"
         """

@@ -56,24 +56,6 @@ def dijkstra(graph, source):
     return dist, prev
 
 
-def shortest_path(graph, source, target):
-    """
-    Đường đi ngắn nhất từ source tới target.
-    Trả về (cost, path, count): path là mảng các đỉnh từ source tới target, count là số đỉnh.
-    Không tới được thì trả về (INF, None, 0).
-    """
-    #Edge case
-    if target < 0 or target >= graph.vertex_count():
-        raise IndexError(f"Đỉnh {target} không tồn tại (0..{graph.vertex_count() - 1})")
-
-    dist, prev = dijkstra(graph, source)
-    if dist[target] == INF:
-        return INF, None, 0
-
-    path, count = build_path(prev, source, target)
-    return dist[target], path, count
-
-
 def build_path(prev, source, target):
     """
     Dựng lại đường đi source -> target từ mảng prev (target phải tới được).
@@ -95,74 +77,3 @@ def build_path(prev, source, target):
         v = prev[v]
 
     return path, count
-
-
-# ------------------- Hiển thị (demo) -------------------
-
-def path_string(path, count):
-    """
-    Ví dụ "0 -> 2 -> 1"
-    """
-    text = ""
-    for i in range(count):
-        if i > 0:
-            text += " -> "
-        text += str(path[i])
-    return text
-
-
-# ============================== TEST ==============================
-
-if __name__ == "__main__":
-    from shared.CTDL.graph import Graph
-
-    g = Graph(5)
-    test = [(0, 1, 4), (0, 2, 1), (2, 1, 2), (1, 3, 1), (2, 3, 5), (3, 4, 3)]
-    for i in range(6):
-        u, v, w = test[i]
-        g.add_edge(u, v, w)
-    g.add_edge(4, 0, 7, two_way=False)    # một đường một chiều 4 -> 0
-
-    while True:
-        print("\n========== MENU ==========")
-        print("1. Đường ngắn nhất từ u tới v")
-        print("2. Khoảng cách từ u tới mọi đỉnh")
-        print("3. Chặn tạm một đường")
-        print("4. Bỏ chặn tất cả")
-        print("5. In danh sách cạnh")
-        print("0. Thoát")
-
-        try:
-            choice = int(input("Chọn: "))
-
-            if choice == 1:
-                u = int(input("Từ đỉnh: "))
-                v = int(input("Tới đỉnh: "))
-                cost, path, count = shortest_path(g, u, v)
-                if path is None:
-                    print("Không có đường đi")
-                else:
-                    print(f"{path_string(path, count)}  (tổng {cost})")
-            elif choice == 2:
-                u = int(input("Từ đỉnh: "))
-                dist, prev = dijkstra(g, u)
-                for v in range(g.vertex_count()):
-                    print(f"  tới {v}: {'không tới được' if dist[v] == INF else dist[v]}")
-            elif choice == 3:
-                u = int(input("Đỉnh u: "))
-                v = int(input("Đỉnh v: "))
-                print("Xong" if g.block_edge(u, v) else "Không có đường này")
-            elif choice == 4:
-                g.clear_blocks()
-                print("Đã bỏ chặn tất cả")
-            elif choice == 5:
-                print(g.edges_string(), end="")
-            elif choice == 0:
-                break
-            else:
-                print("Lựa chọn không hợp lệ!")
-
-        except ValueError:
-            print("Giá trị không hợp lệ!")
-        except IndexError as e:
-            print(e)

@@ -52,15 +52,6 @@ class MinHeap:
             self._sift_down(0)
         return top
 
-    def peek(self):
-        """
-        Xem phần tử nhỏ nhất, không lấy ra. O(1)
-        """
-        #Edge case
-        if self._size == 0:
-            raise IndexError("Heap rỗng")
-        return self._data[0]
-
     def is_empty(self):
         return self._size == 0
 
@@ -141,12 +132,12 @@ class MinHeap:
             self._swap(i, smallest)
             i = smallest
 
-    def _swap(self, i, j):
+    def _swap(self, i, j):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         temp = self._data[i]
         self._data[i] = self._data[j]
         self._data[j] = temp
 
-    def _resize(self, new_capacity):
+    def _resize(self, new_capacity):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Cấp phát mảng mới rồi chép từng phần tử sang, giống vector trong C++. O(n)
         Nhờ nới gấp đôi, tính trung bình mỗi lần push vẫn chỉ tốn O(1) cho việc nới.
@@ -156,78 +147,3 @@ class MinHeap:
             new_data[i] = self._data[i]
         self._data = new_data
         self._capacity = new_capacity
-
-    # ------------------- Hiển thị (demo) -------------------
-
-    def __str__(self):
-        """
-        Mảng bên trong theo đúng thứ tự lưu trữ, ví dụ [10, 20, 40, 50, 30]
-        """
-        text = "["
-        for i in range(self._size):
-            if i > 0:
-                text += ", "
-            text += str(self._data[i])
-        return text + "]"
-
-
-# ============================== TEST ==============================
-
-if __name__ == "__main__":
-    heap = MinHeap(4)                       # sức chứa nhỏ để thấy heap tự nới mảng
-    test = [50, 20, 40, 10, 30]
-    for i in range(5):
-        heap.push(test[i])
-
-    while True:
-        print("\n========== MENU ==========")
-        print("1. Thêm phần tử (push)")
-        print("2. Lấy phần tử nhỏ nhất (pop)")
-        print("3. Xem phần tử nhỏ nhất (peek)")
-        print("4. Đếm số phần tử (size)")
-        print("5. In mảng bên trong")
-        print("6. Dựng heap từ một dãy số (build)")
-        print("7. Lấy toàn bộ theo thứ tự (pop_all)")
-        print("0. Thoát")
-
-        try:
-            choice = int(input("Chọn: "))
-
-            if choice == 1:
-                value = int(input("Nhập giá trị: "))
-                heap.push(value)
-                print(heap)
-            elif choice == 2:
-                print(f"Lấy ra: {heap.pop()}")
-                print(heap)
-            elif choice == 3:
-                print(f"Nhỏ nhất: {heap.peek()}")
-            elif choice == 4:
-                print(f"Số phần tử: {heap.size()}")
-            elif choice == 5:
-                print(heap)
-            elif choice == 6:
-                n = int(input("Số phần tử: "))
-                if n < 0:
-                    print("Số phần tử không được âm!")
-                    continue
-                items = [None] * (n if n > 0 else 1)
-                for i in range(n):
-                    items[i] = int(input(f"  Phần tử thứ {i + 1}: "))
-                heap.build(items, n)
-                print(heap)
-            elif choice == 7:
-                result, n = heap.pop_all()
-                text = ""
-                for i in range(n):
-                    text += str(result[i]) + " "
-                print(f"Thứ tự lấy ra: {text}")
-            elif choice == 0:
-                break
-            else:
-                print("Lựa chọn không hợp lệ!")
-
-        except ValueError:
-            print("Giá trị không hợp lệ, hãy nhập số nguyên!")
-        except IndexError as e:
-            print(e)

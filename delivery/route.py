@@ -16,7 +16,7 @@ class Leg:
 
     # ------------------- Hiển thị -------------------
 
-    def __str__(self):
+    def __str__(self):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Ví dụ "HD -> TX -> DD -> HK (11.7 km)"
         """
@@ -57,7 +57,7 @@ class Route:
 
     # ------------------- Hiển thị -------------------
 
-    def __str__(self):
+    def __str__(self):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Ví dụ:
         Thứ tự giao: CG, BD, HK, DD, TX (tổng 19 km)

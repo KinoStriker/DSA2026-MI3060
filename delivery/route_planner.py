@@ -1,9 +1,7 @@
-import math
-
 from shared.CTDL.graph import Graph
 from shared.CTDL.hashtable import HashTable
 from shared.algorithms.dijkstra import INF, dijkstra, build_path
-from shared.algorithms.tsp_nearest_neighbor import held_karp_route
+from shared.algorithms.tsp_held_karp import held_karp_route
 from delivery.route import Leg, Route
 
 
@@ -52,8 +50,7 @@ class RoutePlanner:
         self._road_count = road_count
         for i in range(road_count):
             a, b, km, two_way = roads[i]
-            if (isinstance(km, bool) or not isinstance(km, (int, float))
-                    or not math.isfinite(km) or not (km > 0)):
+            if not isinstance(km, (int, float)) or not (km > 0):
                 raise ValueError(f"Đường {a} - {b}: độ dài phải là số lớn hơn 0")
             u = self._index(a)
             v = self._index(b)
@@ -192,7 +189,7 @@ class RoutePlanner:
         """
         return self._graph.unblock_edge(self._index(a), self._index(b))
 
-    def is_blocked(self, a, b):
+    def is_blocked(self, a, b):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Đường giữa a và b có đang bị chặn không
         """
@@ -204,30 +201,9 @@ class RoutePlanner:
         """
         self._graph.clear_blocks()
 
-    # ------------------- Tra cứu -------------------
-
-    def shortest_path(self, a, b):
-        """
-        Đường ngắn nhất từ quận a tới quận b (Dijkstra). O((V + E) log E)
-        Trả về (km, mảng mã quận trên đường, số quận); không có đường thì (INF, None, 0).
-        """
-        u = self._index(a)
-        v = self._index(b)
-        dist, prev = dijkstra(self._graph, u)
-        if dist[v] == INF:
-            return INF, None, 0
-        path, count = build_path(prev, u, v)
-        return dist[v], self._to_codes(path, count), count
-
-    def has_district(self, code):
-        return self._index_of.contains(code)
-
-    def hub(self):
-        return self._hub
-
     # ------------------- Nội bộ -------------------
 
-    def _index(self, code):
+    def _index(self, code):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Chỉ số đỉnh của quận; quận không có trên bản đồ thì báo ValueError
         """
@@ -255,7 +231,7 @@ class RoutePlanner:
         return Leg(self._codes[point[a]], self._codes[point[b]],
                    self._to_codes(path, count), count, dist[a][point[b]])
 
-    def _to_codes(self, path, count):
+    def _to_codes(self, path, count):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Đổi mảng chỉ số đỉnh thành mảng mã quận
         """
@@ -264,9 +240,9 @@ class RoutePlanner:
             codes[i] = self._codes[path[i]]
         return codes
 
-    # ------------------- Hiển thị (demo) -------------------
+    # ------------------- Hiển thị -------------------
 
-    def roads_string(self):
+    def roads_string(self):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Mỗi con đường một dòng, ví dụ "CG - BD       4 km" hay "BD -> HK      3 km  (một chiều)"
         """
@@ -281,101 +257,3 @@ class RoutePlanner:
                 text += "  [chặn]"
             text += "\n"
         return text
-
-
-# ============================== TEST ==============================
-
-if __name__ == "__main__":
-    #Bản đồ mẫu 12 quận (khoảng cách tự đặt), có một đường một chiều BD -> HK, hub ở CG
-    districts = ["CG", "HK", "BD", "DD", "HBT", "TX", "HD", "TH", "LB", "HM", "NTL", "BTL"]
-    roads = [
-        ("CG", "BD", 4.0, True), ("CG", "DD", 5.0, True), ("CG", "TX", 5.5, True),
-        ("CG", "TH", 5.5, True), ("CG", "NTL", 4.5, True), ("CG", "BTL", 6.0, True),
-        ("BD", "HK", 3.0, False), ("BD", "DD", 3.5, True), ("BD", "TH", 4.0, True),
-        ("DD", "HK", 3.5, True), ("DD", "HBT", 3.0, True), ("DD", "TX", 3.0, True),
-        ("HK", "HBT", 2.5, True), ("HK", "LB", 4.5, True), ("HBT", "HM", 3.5, True),
-        ("HBT", "LB", 5.5, True), ("TX", "HM", 4.5, True), ("TX", "HD", 5.2, True),
-        ("TX", "NTL", 5.0, True), ("HD", "NTL", 6.5, True), ("HD", "HM", 7.0, True),
-        ("NTL", "BTL", 4.0, True), ("BTL", "TH", 7.0, True), ("TH", "LB", 6.5, True),
-        ("HM", "LB", 7.5, True),
-    ]
-    planner = RoutePlanner(districts, 12, roads, 25, "CG")
-
-    #Chuyến 1 trong demo của order
-    sample = ["HK", "BD", "DD", "TX", "CG"]
-    print("Thử đổi hướng: chọn 3 để chặn một đường, rồi chọn 1 với điểm xuất phát là quận đang đứng")
-
-    while True:
-        print("\n========== MENU ==========")
-        print("1. Xếp lộ trình (Dijkstra + TSP)")
-        print("2. Đường ngắn nhất giữa 2 quận (Dijkstra)")
-        print("3. Chặn tạm một đường")
-        print("4. Bỏ chặn tất cả")
-        print("5. Xem bản đồ")
-        print("0. Thoát")
-
-        try:
-            choice = int(input("Chọn: "))
-        except ValueError:
-            print("Lựa chọn không hợp lệ!")
-            continue
-
-        if choice == 1:
-            start = input(f"Xuất phát từ (Enter = hub {planner.hub()}): ").strip().upper()
-            if start == "":
-                start = None
-
-            #Đọc các quận cần giao, nhiều nhất 12 quận
-            print("Nhập các quận cần giao, mỗi lần một mã (Enter để kết thúc)")
-            print("Bấm Enter ngay từ đầu để dùng chuyến mẫu: HK, BD, DD, TX, CG")
-            stops = [None] * 12
-            count = 0
-            while count < 12:
-                code = input("Quận: ").strip().upper()
-                if code == "":
-                    break
-                stops[count] = code
-                count += 1
-            if count == 0:
-                stops = sample
-                count = 5
-
-            try:
-                print(planner.plan_route(stops, count, start))
-            except ValueError as e:
-                print(e)
-
-        elif choice == 2:
-            a = input("Từ quận: ").strip().upper()
-            b = input("Tới quận: ").strip().upper()
-            try:
-                km, path, count = planner.shortest_path(a, b)
-                if path is None:
-                    print("Không có đường đi")
-                else:
-                    print(Leg(a, b, path, count, km))
-            except ValueError as e:
-                print(e)
-
-        elif choice == 3:
-            a = input("Quận thứ nhất: ").strip().upper()
-            b = input("Quận thứ hai: ").strip().upper()
-            try:
-                if planner.block_road(a, b):
-                    print(f"Đã chặn đường {a} - {b}")
-                else:
-                    print(f"{a} và {b} không có đường nối trực tiếp")
-            except ValueError as e:
-                print(e)
-
-        elif choice == 4:
-            planner.clear_blocks()
-            print("Đã bỏ chặn tất cả")
-
-        elif choice == 5:
-            print(planner.roads_string(), end="")
-
-        elif choice == 0:
-            break
-        else:
-            print("Lựa chọn không hợp lệ!")

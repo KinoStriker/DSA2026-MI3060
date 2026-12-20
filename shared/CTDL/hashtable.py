@@ -67,63 +67,26 @@ class HashTable:
         """
         return self._find_node(key) is not None
 
-    def size(self):
-        return self._size
-
-    def is_empty(self):
-        return self._size == 0
-
     # ------------------- order -------------------
-
-    def keys(self):
-        """
-        Mọi khóa, theo thứ tự bucket (không phải thứ tự thêm vào). O(n + sức chứa)
-        Trả về (mảng khóa, số phần tử).
-        """
-        return self._collect("key")
 
     def values(self):
         """
         Mọi giá trị, theo thứ tự bucket. Dùng để liệt kê và thống kê đơn. O(n + sức chứa)
         Trả về (mảng giá trị, số phần tử).
         """
-        return self._collect("value")
-
-    def items(self):
-        """
-        Mọi cặp (khóa, giá trị), theo thứ tự bucket. O(n + sức chứa)
-        Trả về (mảng các cặp, số phần tử).
-        """
-        return self._collect("item")
+        result = [None] * (self._size if self._size > 0 else 1)
+        count = 0
+        for i in range(self._capacity):
+            node = self._buckets[i]
+            while node is not None:
+                result[count] = node.value
+                count += 1
+                node = node.next
+        return result, count
 
     # ------------------- TSP -------------------
     # TSP dùng bảng băm để đổi mã quận thành chỉ số đỉnh của đồ thị (ví dụ "CG" -> 0).
     # Chỉ cần put, get, contains ở phần dùng chung.
-
-    # ------------------- Cơ bản (cho đủ bộ thao tác) -------------------
-
-    def remove(self, key):
-        """
-        Xóa khóa, trả về giá trị vừa xóa; không có khóa thì trả về None. O(1) trung bình
-        """
-        index = self._hash(key)
-        prev = None
-        node = self._buckets[index]
-
-        #Duyệt chuỗi tìm khóa
-        while node is not None:
-            if node.key == key:
-                #Ngắt node khỏi chuỗi
-                if prev is None:
-                    self._buckets[index] = node.next
-                else:
-                    prev.next = node.next
-                self._size -= 1
-                return node.value
-            prev = node
-            node = node.next
-
-        return None
 
     # ------------------- Nội bộ -------------------
 
@@ -167,32 +130,13 @@ class HashTable:
                 self._buckets[index] = node
                 node = next_node
 
-    def _collect(self, what):
-        """
-        Duyệt mọi bucket, gom khóa / giá trị / cặp vào một mảng vừa đủ
-        """
-        result = [None] * (self._size if self._size > 0 else 1)
-        count = 0
-        for i in range(self._capacity):
-            node = self._buckets[i]
-            while node is not None:
-                if what == "key":
-                    result[count] = node.key
-                elif what == "value":
-                    result[count] = node.value
-                else:
-                    result[count] = (node.key, node.value)
-                count += 1
-                node = node.next
-        return result, count
-
-    def _next_prime(self, n):
+    def _next_prime(self, n):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         candidate = n if n > 2 else 2
         while not self._is_prime(candidate):
             candidate += 1
         return candidate
 
-    def _is_prime(self, x):
+    def _is_prime(self, x):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         if x < 2:
             return False
         i = 2
@@ -201,106 +145,3 @@ class HashTable:
                 return False
             i += 1
         return True
-
-    # ------------------- Hiển thị (demo) -------------------
-
-    def capacity(self):
-        return self._capacity
-
-    def load_factor(self):
-        return self._size / self._capacity
-
-    def collision_count(self):
-        """
-        Số khóa bị va chạm: khóa không đứng đầu chuỗi của bucket. O(sức chứa)
-        Bằng số phần tử trừ số bucket có dữ liệu.
-        """
-        used = 0
-        for i in range(self._capacity):
-            if self._buckets[i] is not None:
-                used += 1
-        return self._size - used
-
-    def bucket_string(self):
-        """
-        Từng bucket và chuỗi của nó, để thấy va chạm. Ví dụ dòng "  3: hai -> nam"
-        """
-        text = ""
-        for i in range(self._capacity):
-            text += f"{i:>3}: "
-            node = self._buckets[i]
-            if node is None:
-                text += "-"
-            while node is not None:
-                text += str(node.key)
-                if node.next is not None:
-                    text += " -> "
-                node = node.next
-            text += "\n"
-        return text
-
-    def __str__(self):
-        """
-        Dạng {khóa: giá trị, ...} theo thứ tự bucket
-        """
-        pairs, n = self.items()
-        text = "{"
-        for i in range(n):
-            if i > 0:
-                text += ", "
-            text += f"{pairs[i][0]}: {pairs[i][1]}"
-        return text + "}"
-
-
-# ============================== TEST ==============================
-
-if __name__ == "__main__":
-    table = HashTable(5)                   # sức chứa nhỏ để thấy bảng tự băm lại
-    test_keys = ["mot", "hai", "ba", "bon", "nam"]
-    for i in range(5):
-        table.put(test_keys[i], i + 1)
-
-    while True:
-        print("\n========== MENU ==========")
-        print("1. Thêm / cập nhật (put)")
-        print("2. Lấy giá trị theo khóa (get)")
-        print("3. Kiểm tra có khóa (contains)")
-        print("4. Xóa khóa (remove)")
-        print("5. Đếm số phần tử (size)")
-        print("6. In tất cả cặp khóa - giá trị")
-        print("7. In các bucket (xem va chạm)")
-        print("0. Thoát")
-
-        try:
-            choice = int(input("Chọn: "))
-        except ValueError:
-            print("Lựa chọn không hợp lệ!")
-            continue
-
-        if choice == 1:
-            key = input("Nhập khóa: ").strip()
-            value = input("Nhập giá trị: ").strip()
-            table.put(key, value)
-            print(table)
-        elif choice == 2:
-            key = input("Nhập khóa: ").strip()
-            print(f"Giá trị: {table.get(key)}")
-        elif choice == 3:
-            key = input("Nhập khóa: ").strip()
-            print(f"Có khóa: {table.contains(key)}")
-        elif choice == 4:
-            key = input("Nhập khóa: ").strip()
-            print(f"Đã xóa, giá trị cũ: {table.remove(key)}")
-            print(table)
-        elif choice == 5:
-            print(f"Số phần tử: {table.size()}")
-        elif choice == 6:
-            print(table)
-        elif choice == 7:
-            print(f"Sức chứa: {table.capacity()}, hệ số tải: {table.load_factor():.2f}, "
-                  f"số va chạm: {table.collision_count()}")
-            print(table.bucket_string(), end="")
-        elif choice == 0:
-            break
-        else:
-            print("Lựa chọn không hợp lệ!")

@@ -250,7 +250,7 @@ class Top:
         self._left_count = 0
         self._routed = False
 
-    def _remove_left(self, district):
+    def _remove_left(self, district):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Bỏ district khỏi các quận chưa giao: đưa phần tử cuối vào chỗ trống
         """
@@ -345,7 +345,7 @@ class Top:
 
     # ------------------- Trạng thái (menu in ở đầu) -------------------
 
-    def status_line(self):
+    def status_line(self):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Ví dụ "(Đang ở CG | chờ giao 8 đơn | chuyến 1 còn 3 quận | đang chặn 1 đường)"
         """
@@ -367,7 +367,7 @@ class Top:
 
     # ------------------- Đọc data (mỗi item JSON là dict của thư viện json, chép ngay sang mảng tĩnh) -------------------
 
-    def _read_map(self, data_dir):
+    def _read_map(self, data_dir):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Đọc quận và đường từ JSON, chép vào mảng tĩnh của top
         """
@@ -392,7 +392,7 @@ class Top:
         self._roads = roads
         self._road_count = r
 
-    def _load_orders(self, data_dir):
+    def _load_orders(self, data_dir):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Đọc đơn từ JSON, nạp từng đơn vào order; đơn sai dữ liệu thì báo lý do và bỏ qua.
         Người gửi luôn là hub nên các trường sender_ trong file không dùng; created_at cũng không dùng.
@@ -403,15 +403,9 @@ class Top:
             item = items[i]
             reason = None
             try:
-                raw_id = item["order_id"]
-                raw_district = item["receiver_district"]
-                if not isinstance(raw_id, str):
-                    raise ValueError("Mã đơn phải là chuỗi khác rỗng")
-                if not isinstance(raw_district, str):
-                    raise ValueError("Mã quận nhận phải là chuỗi khác rỗng")
-                order = Order(raw_id.strip(),
+                order = Order(str(item["order_id"]).strip(),
                               item.get("receiver_name", ""),
-                              raw_district.strip().upper(),
+                              str(item["receiver_district"]).strip().upper(),
                               item.get("receiver_address", ""),
                               item.get("package_type", ""),
                               item["weight_kg"],
@@ -433,7 +427,7 @@ class Top:
 
     # ------------------- Nhập liệu -------------------
 
-    def _ask_district(self, prompt, default):
+    def _ask_district(self, prompt, default):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Hỏi một mã quận có trên bản đồ; bấm Enter thì trả về default
         """
@@ -445,7 +439,7 @@ class Top:
                 return code
             print(f"Không có quận {code}. Các quận: {self._codes_string()}")
 
-    def _codes_string(self):
+    def _codes_string(self):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Ví dụ "BD, HK, DD, ..."
         """
@@ -456,7 +450,7 @@ class Top:
             text += self._codes[i]
         return text
 
-    def _districts_string(self):
+    def _districts_string(self):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Mỗi quận một dòng: mã, tên, đánh dấu hub và chỗ đang đứng
         """
@@ -474,7 +468,7 @@ class Top:
 
 # ------------------- Đọc file (chỉ ở đây dùng thư viện: json đọc file, os tìm thư mục) -------------------
 
-def find_data_dir():
+def find_data_dir():  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
     """
     Tìm thư mục data: đi ngược từ thư mục chứa file này lên tối đa 3 cấp
     """
@@ -487,7 +481,7 @@ def find_data_dir():
     return None
 
 
-def read_items(data_dir, file_name, key):
+def read_items(data_dir, file_name, key):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
     """
     Đọc danh sách data[key] trong file JSON rồi chép sang mảng tĩnh.
     Trả về (mảng, số phần tử). Không đọc được thì báo ValueError.
@@ -514,14 +508,14 @@ def read_items(data_dir, file_name, key):
 
 # ------------------- Nhập liệu -------------------
 
-def ask_yes(prompt):
+def ask_yes(prompt):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
     """
     True nếu người dùng gõ y
     """
     return input(prompt).strip().lower() == "y"
 
 
-def ask_number(prompt, default, integer, low, high):
+def ask_number(prompt, default, integer, low, high):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
     """
     Hỏi một số trong khoảng [low, high]; bấm Enter thì trả về default.
     integer=True thì phải là số nguyên.

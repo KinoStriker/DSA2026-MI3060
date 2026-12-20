@@ -1,5 +1,3 @@
-import math
-
 from shared.CTDL.hashtable import HashTable
 from shared.CTDL.heap import MinHeap
 from shared.algorithms.knapsack_dp import knapsack_01
@@ -10,7 +8,7 @@ from order.order import (Trip, PENDING, ASSIGNED, DELIVERED, FAILED, MIN_PRIORIT
 UNITS_PER_KG = 10
 
 
-def weight_units(kg):
+def weight_units(kg):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
     """
     Đổi kg sang số lạng, làm tròn LÊN: thà tính dư một chút để xe không bao giờ chở quá tải.
     Ví dụ 3.2 kg -> 32 lạng, 12.54 kg -> 126 lạng
@@ -44,13 +42,10 @@ class OrderBook:
 
     def __init__(self, district_codes, district_count, capacity_kg, max_retries):
         #Edge case
-        if isinstance(district_count, bool) or not isinstance(district_count, int) or district_count <= 0:
+        if district_count <= 0:
             raise ValueError("Cần ít nhất một quận")
-        if isinstance(max_retries, bool) or not isinstance(max_retries, int) or max_retries < 0:
+        if max_retries < 0:
             raise ValueError("Số lần giao lại không được âm")
-        if (isinstance(capacity_kg, bool) or not isinstance(capacity_kg, (int, float))
-                or not math.isfinite(capacity_kg)):
-            raise ValueError("Sức chở phải là số hữu hạn lớn hơn 0")
 
         self._capacity_kg = capacity_kg
         self._capacity_units = int(capacity_kg * UNITS_PER_KG + 1e-9)    # làm tròn XUỐNG
@@ -83,20 +78,6 @@ class OrderBook:
 
     # ------------------- Tra cứu -------------------
 
-    def find(self, order_id):
-        """
-        Đơn có mã order_id; không có thì trả về None. O(1) trung bình
-        """
-        return self._orders.get(order_id)
-
-    def peek_next(self):
-        """
-        Đơn chờ sẽ được giao trước nhất, không lấy ra; không có thì trả về None. O(1)
-        """
-        if self._pending.is_empty():
-            return None
-        return self._pending.peek()
-
     def list_orders(self, status=None):
         """
         Lọc đơn theo trạng thái (status=None là mọi đơn), xếp theo thứ tự được giao. O(n log n)
@@ -123,12 +104,6 @@ class OrderBook:
         temp = MinHeap()
         temp.build(items, count)
         return temp.pop_all()
-
-    def size(self):
-        """
-        Tổng số đơn đã nhận
-        """
-        return self._orders.size()
 
     def pending_count(self):
         """
@@ -282,20 +257,9 @@ class OrderBook:
                 count += 1
         return count
 
-    def total_fee(self, status):
-        """
-        Tổng phí ship của các đơn ở trạng thái status, ví dụ DELIVERED là tiền đã thu. O(n)
-        """
-        values, n = self._orders.values()
-        total = 0
-        for i in range(n):
-            if values[i].status == status:
-                total += values[i].shipping_fee_vnd
-        return total
-
     # ------------------- Nội bộ -------------------
 
-    def _check_new_order(self, order):
+    def _check_new_order(self, order):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Kiểm tra đơn mới, sai ở đâu thì báo ValueError ở đó
         """
@@ -311,23 +275,22 @@ class OrderBook:
 
         #Khối lượng: lớn hơn 0 và một mình đơn phải lên được xe, nếu không sẽ chờ mãi
         weight = order.weight_kg
-        if (isinstance(weight, bool) or not isinstance(weight, (int, float))
-                or not math.isfinite(weight) or not (weight > 0)):
+        if not isinstance(weight, (int, float)) or not (weight > 0):
             raise ValueError("Khối lượng phải là số lớn hơn 0")
         if weight > self._capacity_kg or weight_units(weight) > self._capacity_units:
             raise ValueError(f"Đơn nặng {weight} kg, vượt sức chở {self._capacity_kg} kg của xe")
 
         #Phí ship: số nguyên lớn hơn 0, phí bằng 0 thì knapsack không bao giờ chọn đơn
         fee = order.shipping_fee_vnd
-        if isinstance(fee, bool) or not isinstance(fee, int) or fee <= 0:
+        if not isinstance(fee, int) or fee <= 0:
             raise ValueError("Phí ship phải là số nguyên lớn hơn 0")
 
         #Mức ưu tiên từ 1 tới 3
         level = order.priority_level
-        if isinstance(level, bool) or not isinstance(level, int) or level < MIN_PRIORITY or level > MAX_PRIORITY:
+        if not isinstance(level, int) or level < MIN_PRIORITY or level > MAX_PRIORITY:
             raise ValueError(f"Mức ưu tiên phải từ {MIN_PRIORITY} tới {MAX_PRIORITY}")
 
-    def _get_assigned(self, order_id):
+    def _get_assigned(self, order_id):  # KHÔNG CẦN THIẾT PHẢI ĐỂ Ý, VÌ LÀ PHỤ TRỢ
         """
         Lấy đơn đang trên xe; không có đơn hoặc đơn không ở trên xe thì báo ValueError
         """
@@ -338,157 +301,3 @@ class OrderBook:
             raise ValueError(f"Đơn {order_id} đang ở trạng thái {status_name(order.status)}, "
                              f"không ở trên xe")
         return order
-
-    # ------------------- Hiển thị (demo) -------------------
-
-    def summary_string(self):
-        """
-        Số đơn theo từng trạng thái và tiền đã thu, dùng cho mục Tổng kết ca
-        """
-        return (f"Tổng số đơn : {self.size()}\n"
-                f"  Chờ giao  : {self.count_status(PENDING)}\n"
-                f"  Trên xe   : {self.count_status(ASSIGNED)}\n"
-                f"  Đã giao   : {self.count_status(DELIVERED)} "
-                f"(đã thu {self.total_fee(DELIVERED):,}đ)\n"
-                f"  Thất bại  : {self.count_status(FAILED)}")
-
-
-# ============================== TEST ==============================
-
-if __name__ == "__main__":
-    from order.order import Order, table_string
-
-    #Bản đồ mẫu 12 quận, xe chở 25 kg, mỗi đơn được giao lại tối đa 1 lần
-    districts = ["CG", "HK", "BD", "DD", "HBT", "TX", "HD", "TH", "LB", "HM", "NTL", "BTL"]
-    capacity = 25
-    book = OrderBook(districts, 12, capacity, 1)
-
-    test = [
-        Order("HN_ORD_101", "Nguyễn Văn An", "CG", "12 Trần Thái Tông", "Tài liệu", 0.5, 20000, 1),
-        Order("HN_ORD_102", "Trần Thị Bình", "HK", "5 Hàng Bài", "Điện tử", 3.2, 45000, 3),
-        Order("HN_ORD_103", "Lê Văn Cường", "DD", "88 Xã Đàn", "Quần áo", 2.0, 30000, 2),
-        Order("HN_ORD_104", "Phạm Thu Dung", "HD", "21 Quang Trung", "Thực phẩm", 8.5, 55000, 1),
-        Order("HN_ORD_105", "Hoàng Minh Đức", "TX", "3 Nguyễn Trãi", "Gia dụng", 12, 70000, 2),
-        Order("HN_ORD_106", "Vũ Thị Hà", "BD", "15 Kim Mã", "Sách", 4.0, 35000, 3),
-        Order("HN_ORD_107", "Đặng Quốc Huy", "LB", "9 Nguyễn Văn Cừ", "Điện tử", 6.5, 60000, 1),
-        Order("HN_ORD_108", "Bùi Lan Hương", "CG", "40 Xuân Thủy", "Mỹ phẩm", 1.0, 25000, 2),
-        Order("HN_ORD_109", "Đỗ Thanh Tùng", "HBT", "7 Bạch Mai", "Gia dụng", 9.0, 60000, 2),
-    ]
-    for i in range(9):
-        book.receive(test[i])
-
-    #Thử 2 đơn sai để thấy phần kiểm tra khi nhận đơn
-    bad = [
-        Order("HN_ORD_101", "Ngô Văn Long", "HK", "1 Tràng Tiền", "Sách", 1.0, 20000, 1),
-        Order("HN_ORD_110", "Ngô Văn Long", "CG", "1 Cầu Giấy", "Tủ lạnh", 60, 150000, 1),
-    ]
-    for i in range(2):
-        try:
-            book.receive(bad[i])
-        except ValueError as e:
-            print(f"Không nhận {bad[i].order_id}: {e}")
-
-    trip = None                              # chuyến đang chạy, chưa báo kết quả
-    while True:
-        print("\n========== MENU ==========")
-        print(f"(Có {book.size()} đơn, {book.pending_count()} đơn đang chờ giao)")
-        print("1. Nhận đơn mới")
-        print("2. Tra cứu đơn")
-        print("3. Xếp chuyến (knapsack)")
-        print("4. Giao hàng (giả lập bước delivery)")
-        print("5. Tổng kết")
-        print("0. Thoát")
-
-        try:
-            choice = int(input("Chọn: "))
-        except ValueError:
-            print("Lựa chọn không hợp lệ!")
-            continue
-
-        if choice == 1:
-            order_id = input("Mã đơn: ").strip().upper()
-            name = input("Tên người nhận: ").strip()
-            district = input("Mã quận nhận: ").strip().upper()
-            address = input("Địa chỉ: ").strip()
-            package = input("Loại hàng: ").strip()
-            try:
-                weight = float(input("Khối lượng (kg): "))
-                fee = int(input("Phí ship (đồng): "))
-                priority = int(input("Mức ưu tiên (1 Tiêu chuẩn, 2 Giao nhanh, 3 Hỏa tốc): "))
-            except ValueError:
-                print("Khối lượng, phí ship và mức ưu tiên phải là số!")
-                continue
-
-            try:
-                book.receive(Order(order_id, name, district, address, package,
-                                   weight, fee, priority))
-                print(f"Đã nhận đơn {order_id}")
-            except ValueError as e:
-                print(f"Không nhận được đơn: {e}")
-
-        elif choice == 2:
-            orders, n = book.list_orders()
-            print(table_string(orders, n), end="")
-            first = book.peek_next()
-            if first is not None:
-                print(f"Đơn chờ sẽ được giao trước nhất: {first.order_id}")
-
-            #Nhập mã để xem chi tiết, Enter để thoát
-            while True:
-                order_id = input("\nNhập mã đơn để xem chi tiết (Enter để thoát): ").strip().upper()
-                if order_id == "":
-                    break
-                order = book.find(order_id)
-                if order is None:
-                    print("Không tìm thấy đơn này")
-                else:
-                    print(order.detail_string())
-
-        elif choice == 3:
-            try:
-                trip = book.prepare_trip()
-            except ValueError as e:
-                print(e)
-                continue
-
-            if trip.order_count == 0:
-                print("Không có đơn nào đang chờ")
-                trip = None
-                continue
-            print(table_string(trip.orders, trip.order_count), end="")
-            print(trip)
-            print(f"Xe chở {trip.total_weight_kg:g}/{capacity} kg, "
-                  f"còn {book.pending_count()} đơn chờ chuyến sau")
-
-        elif choice == 4:
-            if trip is None:
-                print("Chưa có chuyến nào, hãy chọn 3 trước")
-                continue
-
-            #Tạm đi theo thứ tự quận trong trip; ở project thật TSP sẽ xếp lại thứ tự này
-            for d in range(trip.district_count):
-                district = trip.districts[d]
-                here, m = trip.orders_in(district)
-                print(f"Tới quận {district}:")
-                for i in range(m):
-                    answer = input(f"  Giao {here[i].order_id} thành công? (y/n): ").strip().lower()
-                    if answer == "y":
-                        book.mark_delivered(here[i].order_id)
-                        print("    -> Đã giao")
-                    elif book.mark_failed(here[i].order_id) == PENDING:
-                        print("    -> Giao hỏng, quay lại hàng chờ để giao ở chuyến sau")
-                    else:
-                        print("    -> Giao hỏng, hết lượt giao lại: thất bại")
-            trip = None
-
-        elif choice == 5:
-            print(book.summary_string())
-            failed, n = book.list_orders(FAILED)
-            if n > 0:
-                print("\nCác đơn thất bại:")
-                print(table_string(failed, n), end="")
-
-        elif choice == 0:
-            break
-        else:
-            print("Lựa chọn không hợp lệ!")
